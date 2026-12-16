@@ -1625,6 +1625,34 @@
         });
       });
     })();
+
+    // App Store campaign attribution (App Store Connect > Analytics > Campaigns).
+    // Every App Store link gets the provider token plus a campaign token naming where the visitor came from:
+    // social bios link here with ?src=ig|yt|tt|fb|bs|th (e.g. /?src=ig), so an install from the Instagram bio
+    // shows up as "igbio_glp1_coach_202612". Visitors with no ?src are tagged "hub_...". Links work unchanged
+    // without JS. Apple caps campaign tokens at 30 characters.
+    (function () {
+      var PT = '128784428';
+      var KEYS = { '6838743078': 'everyday_respect', '6762587720': 'quill', '6762587992': 'prismfall',
+        '6762284323': 'ola', '6765684480': 'worm_coil', '6773481001': 'glp1_coach', '6766283473': 'afteraction',
+        '6762496898': 'kidspark', '6774306857': 'sober_habit', '6773357743': 'tether', '6773317412': 'cohalve',
+        '6773985925': 'steady_t', '6764460470': 'mahjong', '6779044173': 'voxel_warden', '6772006203': 'faithbloom' };
+      var src = (new URLSearchParams(location.search).get('src') || '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 4);
+      var head = src ? src + 'bio' : 'hub';
+      var d = new Date();
+      var month = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2);
+      document.querySelectorAll('a[href^="https://apps.apple.com/"]').forEach(function (a) {
+        var m = a.href.match(/\/id(\d+)/);
+        if (!m || !KEYS[m[1]]) return;                    // developer page and unknown links stay as they are
+        var room = 30 - head.length - month.length - 2;
+        var ct = [head, KEYS[m[1]].slice(0, room).replace(/_+$/, ''), month].join('_');
+        var u = new URL(a.href);
+        u.searchParams.set('pt', PT);
+        u.searchParams.set('ct', ct);
+        u.searchParams.set('mt', '8');
+        a.href = u.toString();
+      });
+    })();
   </script>
 </body>
 </html>
